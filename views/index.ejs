@@ -1,0 +1,199 @@
+<!DOCTYPE html>
+<html lang="no">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title><%= project.meta.title %></title>
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/styles.css">
+  <script defer src="/app.js"></script>
+</head>
+<body data-theme="dark">
+  <% const activeAnalysis = project.analyses.find((analysis) => analysis.id === activeId); %>
+  <% const markerPositions = {
+    windhelm: { x: "76%", y: "46%" },
+    markarth: { x: "10%", y: "51%" },
+    thalmor: { x: "50%", y: "52%" },
+    caravans: { x: "66%", y: "68%" }
+  }; %>
+
+  <header class="site-header">
+    <div class="shell header-inner">
+      <a class="brand" href="/" aria-label="Til forsiden">
+        <span class="crest" aria-hidden="true">
+          <svg viewBox="0 0 24 24">
+            <path d="M12 2 5 7v6c0 4.7 3 7.4 7 9 4-1.6 7-4.3 7-9V7l-7-5Z"></path>
+            <path d="m8.7 9.6 3.2 6.9 3.4-6.9"></path>
+            <path d="M7.2 8.1h9.6"></path>
+          </svg>
+        </span>
+        <span>
+          <strong><%= project.meta.title %></strong>
+          <small><%= project.meta.subtitle %></small>
+        </span>
+      </a>
+
+      <nav class="nav-links" aria-label="Hovedmeny">
+        <a href="#kart">Kart</a>
+        <a href="#mote">Kulturmøte</a>
+        <a href="#kilder">Kilder</a>
+      </nav>
+
+      <button class="icon-button" id="themeToggle" type="button" aria-label="Bytt mellom mørk og lys modus" title="Bytt tema">
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M12 3v2"></path>
+          <path d="M12 19v2"></path>
+          <path d="m4.2 4.2 1.4 1.4"></path>
+          <path d="m18.4 18.4 1.4 1.4"></path>
+          <path d="M3 12h2"></path>
+          <path d="M19 12h2"></path>
+          <path d="m4.2 19.8 1.4-1.4"></path>
+          <path d="m18.4 5.6 1.4-1.4"></path>
+          <circle cx="12" cy="12" r="4"></circle>
+        </svg>
+      </button>
+    </div>
+  </header>
+
+  <main>
+    <div class="shell">
+      <% if (notFound) { %>
+        <p class="notice">Fant ikke dette kulturmøtet. Viser Windhelm i stedet.</p>
+      <% } %>
+
+      <section class="map-explorer" id="kart" aria-labelledby="pageTitle">
+        <div class="map-panel" aria-label="Interaktivt kart over kulturmøter i Skyrim">
+          <div class="map-title">
+            <div>
+              <p class="eyebrow">Skyrim-kartet</p>
+              <h1 id="pageTitle">Velg et kulturmøte</h1>
+            </div>
+            <span>Klikk på markørene</span>
+          </div>
+
+          <div class="map-frame">
+            <img class="skyrim-map" src="/skyrim-map.jpg" alt="Kart over provinsen Skyrim">
+            <svg class="map-overlays" viewBox="0 0 100 75" preserveAspectRatio="none" aria-hidden="true">
+              <ellipse class="map-zone zone-windhelm <%= activeId === 'windhelm' ? 'is-active' : '' %>" cx="76" cy="46" rx="9" ry="8"></ellipse>
+              <ellipse class="map-zone zone-markarth <%= activeId === 'markarth' ? 'is-active' : '' %>" cx="10" cy="51" rx="8" ry="7"></ellipse>
+              <ellipse class="map-zone zone-thalmor <%= activeId === 'thalmor' ? 'is-active' : '' %>" cx="50" cy="52" rx="24" ry="18"></ellipse>
+              <path class="map-route route-caravans <%= activeId === 'caravans' ? 'is-active' : '' %>" d="M36 48 C48 52 57 57 66 68 C75 66 82 65 88 60"></path>
+            </svg>
+
+            <% project.analyses.forEach((analysis) => { %>
+              <a
+                class="map-marker <%= analysis.id === activeId ? 'is-active' : '' %>"
+                href="/mote/<%= analysis.id %>#mote"
+                data-id="<%= analysis.id %>"
+                style="--x: <%= markerPositions[analysis.id].x %>; --y: <%= markerPositions[analysis.id].y %>;"
+                aria-label="Åpne <%= analysis.title %>">
+                <span class="pin" aria-hidden="true"></span>
+                <span class="marker-label"><%= analysis.mapLabel %></span>
+              </a>
+            <% }) %>
+          </div>
+
+          <p class="map-credit">Kartbilde: Province of Skyrim collector map, via Majamaki / UESP.</p>
+        </div>
+
+        <aside class="lore-summary" aria-label="Valgt kulturmøte">
+          <p class="eyebrow">Valgt sted</p>
+          <h2><%= activeAnalysis.place %></h2>
+          <p><%= project.intro %></p>
+          <dl>
+            <div>
+              <dt>Område</dt>
+              <dd><%= activeAnalysis.region %></dd>
+            </div>
+            <div>
+              <dt>Kulturer</dt>
+              <dd><%= activeAnalysis.groups.join(" / ") %></dd>
+            </div>
+            <div>
+              <dt>Kjernen</dt>
+              <dd><%= activeAnalysis.caption %></dd>
+            </div>
+          </dl>
+          <a class="read-link" href="#mote">Les kulturmøtet</a>
+        </aside>
+      </section>
+
+      <section class="section" id="mote" aria-labelledby="encounterTitle">
+        <div class="section-header">
+          <div>
+            <p class="eyebrow">Velg et kulturmøte</p>
+            <h2 id="encounterTitle">Hva skjer her?</h2>
+          </div>
+          <p>Teksten bruker lore fra Skyrim til å forklare kulturene i området, hva som skaper konflikt, og hvilke utfordringer gruppene møter.</p>
+        </div>
+
+        <article class="encounter-card" id="analysisContent" data-active-id="<%= activeAnalysis.id %>">
+          <div class="encounter-main">
+            <p class="eyebrow"><%= activeAnalysis.region %></p>
+            <h2><%= activeAnalysis.title %></h2>
+            <p class="lead"><%= activeAnalysis.lead %></p>
+
+            <div class="concepts" aria-label="Temaer i kulturmøtet">
+              <% activeAnalysis.themes.forEach((theme) => { %>
+                <span><%= theme %></span>
+              <% }) %>
+            </div>
+
+            <div class="story">
+              <% activeAnalysis.story.forEach((paragraph) => { %>
+                <p><%= paragraph %></p>
+              <% }) %>
+            </div>
+          </div>
+
+          <aside class="conflict-panel">
+            <section>
+              <h3>Konflikten</h3>
+              <p><%= activeAnalysis.conflict %></p>
+            </section>
+            <section>
+              <h3>Utfordringen</h3>
+              <p><%= activeAnalysis.challenge %></p>
+            </section>
+            <a href="<%= activeAnalysis.sourceUrl %>" target="_blank" rel="noreferrer">Les lore hos UESP</a>
+          </aside>
+        </article>
+
+        <div class="detail-grid">
+          <% activeAnalysis.details.forEach((detail) => { %>
+            <article>
+              <h3><%= detail.heading %></h3>
+              <p><%= detail.text %></p>
+            </article>
+          <% }) %>
+        </div>
+      </section>
+
+      <section class="section" id="kilder" aria-labelledby="sourcesTitle">
+        <div class="section-header">
+          <div>
+            <p class="eyebrow">Lorekilder</p>
+            <h2 id="sourcesTitle">Kilder brukt som startpunkt</h2>
+          </div>
+        </div>
+
+        <div class="sources">
+          <% project.sources.forEach((source) => { %>
+            <article>
+              <h3><%= source.title %></h3>
+              <p><%= source.description %></p>
+              <a href="<%= source.url %>" target="_blank" rel="noreferrer">Åpne kilde</a>
+            </article>
+          <% }) %>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <footer class="footer">
+    <div class="shell">
+      Velg et sted på kartet for å lese mer om kulturmøtene som former Skyrim.
+    </div>
+  </footer>
+</body>
+</html>
